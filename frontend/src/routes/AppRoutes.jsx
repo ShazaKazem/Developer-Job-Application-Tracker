@@ -8,6 +8,8 @@ import JobBoard from "../pages/user/JobBoard";
 import JobDetails from "../pages/user/JobDetails";
 import Settings from "../pages/user/Settings";
 import UserLayout from "../components/layout/UserLayout";
+import Profile from "./../pages/user/Profile";
+import AddApplication from "./../pages/user/AddApplication";
 
 const AppRoutes = () => {
   return (
@@ -19,6 +21,8 @@ const AppRoutes = () => {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/jobs" element={<JobBoard />} />
         <Route path="/jobs/:id" element={<JobDetails />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/addapplication" element={<AddApplication />} />
       </Route>
       <Route path="/settings" element={<Settings />} />
       {/* <Route path="*" element={<NotFound />} /> */}
