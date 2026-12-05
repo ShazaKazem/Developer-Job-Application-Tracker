@@ -23,7 +23,7 @@ export default function Login() {
     if (!user) { setNotice('No matching account was found. Check your details or create an account.'); return; }
     localStorage.setItem('devtrack_current_user', JSON.stringify({ name: user.name, email: user.email, career: user.career }));
     if (form.remember) localStorage.setItem('devtrack_remember', 'true');
-    navigate('/settings');
+    navigate('/dashboard');
   };
 
   return <AuthLayout mode="login">

@@ -1,7 +1,7 @@
 
 const JobRequirements = ({ requirements, skills }) => {
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-6">
+    <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
       {/* Requirements */}
       <h2 className="text-lg font-bold text-gray-900">
         Requirements
@@ -11,10 +11,15 @@ const JobRequirements = ({ requirements, skills }) => {
         {requirements.map((requirement, index) => (
           <li
             key={index}
-            className="flex items-start gap-3 text-sm leading-6 text-gray-600"
+            className="flex min-w-0 items-start gap-3 text-sm leading-6 text-gray-600"
           >
-            <span className="mt-0.5 text-indigo-600">✓</span>
-            {requirement}
+            <span className="mt-0.5 shrink-0 text-indigo-600">
+              ✓
+            </span>
+
+            <span className="min-w-0 break-words">
+              {requirement}
+            </span>
           </li>
         ))}
       </ul>
@@ -28,7 +33,7 @@ const JobRequirements = ({ requirements, skills }) => {
         {skills.map((skill, index) => (
           <span
             key={index}
-            className="rounded-full bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-600"
+            className="max-w-full break-words rounded-full bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-600"
           >
             {skill}
           </span>
