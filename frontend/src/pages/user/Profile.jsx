@@ -2,9 +2,13 @@ import { useState } from "react";
 import { isValidEmail, isValidPhone, isValidUrl } from "../../utils/validators";
 
 const PROFILE_STORAGE_KEY = "devtrack_profile";
+// Keys written by Login / Register / Settings. Name and email live there,
+// so this page reads and updates them instead of keeping its own copy.
+const CURRENT_USER_KEY = "devtrack_current_user";
+const USERS_KEY = "devtrack_users";
 
-// Sample data from the Phase 2 prototype. Once AuthContext exists, start
-// fullName and email from the logged-in user instead.
+// Sample data from the Phase 2 prototype, used only until the user is
+// logged in / has saved their profile.
 const defaultProfile = {
   fullName: "Samaa Khaled",
   email: "samaa@example.com",
@@ -23,13 +27,47 @@ const statusMessages = {
   failed: { text: "We couldn't save your changes. Please try again.", style: "text-red-600" },
 };
 
-function loadProfile() {
+function readJson(key, fallback) {
   try {
-    const stored = localStorage.getItem(PROFILE_STORAGE_KEY);
-    return stored ? { ...defaultProfile, ...JSON.parse(stored) } : defaultProfile;
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
   } catch {
-    return defaultProfile;
+    return fallback;
   }
+}
+
+function loadProfile() {
+  const stored = readJson(PROFILE_STORAGE_KEY, {});
+  const account = readJson(CURRENT_USER_KEY, null);
+  return {
+    ...defaultProfile,
+    ...stored,
+    // The logged-in account is the source of truth for name and email,
+    // so edits made in Settings show up here.
+    ...(account?.name && { fullName: account.name }),
+    ...(account?.email && { email: account.email }),
+  };
+}
+
+// Mirror a name/email change into the account records (same shape that
+// Settings.jsx writes), so both pages always agree.
+function syncAccount(name, email) {
+  const account = readJson(CURRENT_USER_KEY, null);
+  if (!account) return;
+  localStorage.setItem(CURRENT_USER_KEY, JSON.stringify({ ...account, name, email }));
+  const users = readJson(USERS_KEY, []);
+  const updatedUsers = users.map((user) =>
+    user.email === account.email ? { ...user, name, email } : user,
+  );
+  localStorage.setItem(USERS_KEY, JSON.stringify(updatedUsers));
+}
+
+// Emails that belong to OTHER accounts (lowercase), to block duplicates.
+function getTakenEmails() {
+  const account = readJson(CURRENT_USER_KEY, null);
+  return readJson(USERS_KEY, [])
+    .filter((user) => user.email !== account?.email)
+    .map((user) => user.email.toLowerCase());
 }
 
 function getInitials(name) {
@@ -60,13 +98,16 @@ function getCompletion(profile) {
   return Math.round((done / checks.length) * 100);
 }
 
-function validateProfile(profile) {
+function validateProfile(profile, takenEmails = []) {
   const errors = {};
 
   if (!profile.fullName.trim()) errors.fullName = "Full name is required.";
 
   if (!profile.email.trim()) errors.email = "Email address is required.";
   else if (!isValidEmail(profile.email)) errors.email = "Enter a valid email address.";
+  else if (takenEmails.includes(profile.email.trim().toLowerCase())) {
+    errors.email = "This email is already used by another account.";
+  }
 
   if (profile.phone.trim() && !isValidPhone(profile.phone)) {
     errors.phone = "Enter a valid phone number, e.g. +20 100 123 4567.";
@@ -83,7 +124,7 @@ const controlClass = (hasError) =>
   `w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-500 focus:ring-2 ${
     hasError
       ? "border-red-500 focus:border-red-500 focus:ring-red-100"
-      : "border-slate-200 focus:border-indigo-600 focus:ring-indigo-100"
+      : "border-slate-200 focus:border-blue-700 focus:ring-blue-100"
   }`;
 
 const cardClass = "rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8";
@@ -167,7 +208,7 @@ function TagEditor({ id, title, items, onChange, tagClass, placeholder }) {
                 type="button"
                 onClick={() => onChange(items.filter((current) => current !== item))}
                 aria-label={`Remove ${item}`}
-                className="rounded text-base leading-none transition hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="rounded text-base leading-none transition hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
               >
                 <span aria-hidden="true">×</span>
               </button>
@@ -197,7 +238,7 @@ function TagEditor({ id, title, items, onChange, tagClass, placeholder }) {
         <button
           type="button"
           onClick={addItem}
-          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl border border-indigo-200 bg-white px-5 py-3 text-sm font-bold text-indigo-700 transition hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-white px-5 py-3 text-sm font-bold text-blue-800 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
         >
           Add
         </button>
@@ -245,7 +286,7 @@ export default function Profile() {
       ]),
     );
 
-    const found = validateProfile(cleaned);
+    const found = validateProfile(cleaned, getTakenEmails());
     setErrors(found);
 
     const firstInvalid = Object.keys(found)[0];
@@ -257,6 +298,7 @@ export default function Profile() {
 
     try {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(cleaned));
+      syncAccount(cleaned.fullName, cleaned.email);
     } catch {
       setStatus("failed");
       return;
@@ -275,7 +317,7 @@ export default function Profile() {
   return (
     <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-14 lg:px-10">
       <div className="mb-8">
-        <span className="inline-flex items-center rounded-full border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 sm:text-sm">
+        <span className="inline-flex items-center rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-800 sm:text-sm">
           YOUR ACCOUNT
         </span>
         <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
@@ -292,7 +334,7 @@ export default function Profile() {
           <div className="flex flex-col items-center text-center">
             <div
               aria-hidden="true"
-              className="grid size-24 place-items-center rounded-full bg-indigo-50 text-3xl font-extrabold text-indigo-600 ring-4 ring-indigo-50"
+              className="grid size-24 place-items-center rounded-full bg-blue-50 text-3xl font-extrabold text-blue-700 ring-4 ring-blue-50"
             >
               {getInitials(saved.fullName)}
             </div>
@@ -308,7 +350,7 @@ export default function Profile() {
 
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-sm font-bold">Profile completion</h3>
-            <span className="text-sm font-extrabold text-indigo-600">{completion}%</span>
+            <span className="text-sm font-extrabold text-blue-700">{completion}%</span>
           </div>
           <div
             role="progressbar"
@@ -319,7 +361,7 @@ export default function Profile() {
             className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"
           >
             <div
-              className="h-full rounded-full bg-indigo-600 transition-all"
+              className="h-full rounded-full bg-blue-700 transition-all"
               style={{ width: `${completion}%` }}
             />
           </div>
@@ -336,7 +378,7 @@ export default function Profile() {
                   href={saved.portfolio}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-indigo-700 underline hover:text-indigo-900"
+                  className="text-blue-800 underline hover:text-blue-900"
                 >
                   {saved.portfolio}
                 </a>
@@ -359,7 +401,7 @@ export default function Profile() {
                   Your basic details and contact information.
                 </p>
               </div>
-              <span className="w-fit rounded-lg bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700">
+              <span className="w-fit rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-800">
                 Account details
               </span>
             </div>
@@ -444,7 +486,7 @@ export default function Profile() {
                 title="Technical skills"
                 items={draft.skills}
                 onChange={(items) => updateList("skills", items)}
-                tagClass="bg-indigo-50 text-indigo-700"
+                tagClass="bg-blue-50 text-blue-800"
                 placeholder="e.g. TypeScript"
               />
             </div>
@@ -469,7 +511,7 @@ export default function Profile() {
               Keep your resume and portfolio links ready for your next opportunity.
             </p>
 
-            <div className="mt-6 flex flex-col gap-4 rounded-xl border border-dashed border-indigo-200 bg-indigo-50/50 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-6 flex flex-col gap-4 rounded-xl border border-dashed border-blue-200 bg-blue-50/50 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <span
                   aria-hidden="true"
@@ -508,13 +550,13 @@ export default function Profile() {
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
               Reset
             </button>
             <button
               type="submit"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-100 transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-100 transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
             >
               Save changes <span aria-hidden="true">→</span>
             </button>

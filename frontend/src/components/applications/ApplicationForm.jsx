@@ -39,11 +39,11 @@ const controlClass = (hasError) =>
   `w-full resize-y rounded-lg border bg-white px-3 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:ring-4 ${
     hasError
       ? "border-red-500 focus:border-red-500 focus:ring-red-100"
-      : "border-slate-200 focus:border-indigo-600 focus:ring-indigo-100"
+      : "border-slate-200 focus:border-blue-700 focus:ring-blue-100"
   }`;
 
 const secondaryButton =
-  "rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
+  "rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
 
 function SectionCard({ number, title, description, badgeClass, children }) {
   return (
@@ -167,7 +167,7 @@ export default function ApplicationForm({
         number="01"
         title="Job Information"
         description="Start with the company and position you're applying for."
-        badgeClass="bg-indigo-50 text-indigo-600"
+        badgeClass="bg-blue-50 text-blue-700"
       >
         <Field id="company" label="Company Name" required error={errors.company}>
           <input type="text" placeholder="e.g. Google" aria-required="true" {...fieldProps("company")} />
@@ -223,7 +223,7 @@ export default function ApplicationForm({
         number="02"
         title="Application Details"
         description="Track when you applied and where you are in the process."
-        badgeClass="bg-blue-50 text-blue-600"
+        badgeClass="bg-sky-50 text-sky-700"
       >
         <Field id="applicationDate" label="Application Date" required error={errors.applicationDate}>
           <input type="date" aria-required="true" {...fieldProps("applicationDate")} />
@@ -308,7 +308,7 @@ export default function ApplicationForm({
           </Link>
           <button
             type="submit"
-            className="rounded-lg bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="rounded-lg bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           >
             {submitLabel} <span aria-hidden="true">→</span>
           </button>

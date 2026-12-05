@@ -14,8 +14,8 @@ function readApplications() {
 }
 
 const infoCards = [
-  { title: "Job details", text: "Company and position", symbol: "▤", style: "bg-indigo-50 text-indigo-600" },
-  { title: "Application status", text: "Stage and key dates", symbol: "◷", style: "bg-blue-50 text-blue-600" },
+  { title: "Job details", text: "Company and position", symbol: "▤", style: "bg-blue-50 text-blue-700" },
+  { title: "Application status", text: "Stage and key dates", symbol: "◷", style: "bg-sky-50 text-sky-700" },
   { title: "Next steps", text: "Contacts and follow-ups", symbol: "✓", style: "bg-emerald-50 text-emerald-600" },
 ];
 
@@ -47,13 +47,13 @@ export default function AddApplication() {
         <nav aria-label="Breadcrumb" className="mb-4">
           <ol className="flex items-center gap-2 text-sm text-slate-500">
             <li>
-              <Link to="/dashboard" className="transition hover:text-indigo-600">
+              <Link to="/dashboard" className="transition hover:text-blue-700">
                 Dashboard
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link to="/applications" className="transition hover:text-indigo-600">
+              <Link to="/applications" className="transition hover:text-blue-700">
                 My Applications
               </Link>
             </li>
@@ -66,8 +66,8 @@ export default function AddApplication() {
 
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-indigo-600" />
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-blue-700" />
               APPLICATION TRACKER
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
