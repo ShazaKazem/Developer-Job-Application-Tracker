@@ -1,3 +1,4 @@
+
 import { useParams, Link } from "react-router-dom";
 
 import jobsData from "../../data/jobsData";
@@ -16,16 +17,18 @@ const JobDetails = () => {
   // Handle invalid job ID
   if (!job) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <h2 className="text-2xl font-bold text-gray-900">Job Not Found</h2>
+      <div className="flex min-h-64 flex-col items-center justify-center px-4 py-12 text-center">
+        <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
+          Job Not Found
+        </h2>
 
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-2 max-w-sm text-sm leading-6 text-gray-500">
           The job you are looking for does not exist.
         </p>
 
         <Link
           to="/jobs"
-          className="mt-5 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
+          className="mt-5 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
         >
           Back to Jobs
         </Link>
@@ -34,12 +37,15 @@ const JobDetails = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full min-w-0 max-w-5xl space-y-5 sm:space-y-6">
       <JobDetailsHeader job={job} />
 
       <JobDescription description={job.description} />
 
-      <JobRequirements requirements={job.requirements} skills={job.skills} />
+      <JobRequirements
+        requirements={job.requirements}
+        skills={job.skills}
+      />
 
       <JobActions jobId={job.id} />
     </div>

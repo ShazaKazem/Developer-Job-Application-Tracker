@@ -5,7 +5,6 @@ import ApplicationsChart from "../../components/dashboard/ApplicationsChart";
 import RecentApplications from "../../components/dashboard/RecentApplications";
 
 export default function Dashboard() {
-  // Dashboard Statistics
   const [stats] = useState({
     total: 16,
     interviews: 6,
@@ -13,7 +12,6 @@ export default function Dashboard() {
     rejected: 3,
   });
 
-  // Recent Applications
   const [recentApplications] = useState([
     {
       id: 1,
@@ -39,22 +37,22 @@ export default function Dashboard() {
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-7xl">
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 sm:space-y-8">
       {/* Welcome Section */}
-      <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+      <section>
+        <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-3xl">
           Welcome to DevTrack 👋
         </h1>
 
         <p className="mt-2 text-sm leading-6 text-gray-500 sm:text-base">
           Track your job applications and monitor your career progress.
         </p>
-      </div>
+      </section>
 
       {/* Statistics Cards */}
       <section
         aria-label="Application statistics"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <StatCard
           title="Total Applications"
@@ -94,12 +92,14 @@ export default function Dashboard() {
       </section>
 
       {/* Applications Chart */}
-      <section className="mt-6 sm:mt-8">
+      <section className="min-w-0 w-full">
         <ApplicationsChart />
       </section>
 
       {/* Recent Applications */}
-      <RecentApplications applications={recentApplications} />
+      <section className="min-w-0 w-full">
+        <RecentApplications applications={recentApplications} />
+      </section>
     </div>
   );
 }
