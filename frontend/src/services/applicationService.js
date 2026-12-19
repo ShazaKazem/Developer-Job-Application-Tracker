@@ -1,47 +1,26 @@
+import api from "./api";
 
-import api from "./api.js";
+const BASE = "/applications";
 
-const applicationService = {
-  // Get all applications
-  getAllApplications: async () => {
-    const response = await api.get("/applications");
-    return response.data;
-  },
+/** Get all applications that belong to one user. */
+export const getApplications = (userId, config = {}) =>
+  api.get(BASE, { params: { userId }, ...config }).then((res) => res.data);
 
-  // Get applications for a specific user
-  getUserApplications: async (userId) => {
-    const response = await api.get("/applications", {
-      params: { userId },
-    });
-    return response.data;
-  },
+/** Get one application by id. */
+export const getApplicationById = (id, config = {}) =>
+  api.get(`${BASE}/${id}`, config).then((res) => res.data);
 
-  // Get one application
-  getApplicationById: async (id) => {
-    const response = await api.get(`/applications/${id}`);
-    return response.data;
-  },
+/** Create a new application (POST). */
+export const createApplication = (data) =>
+  api.post(BASE, data).then((res) => res.data);
 
-  // Add new application
-  createApplication: async (applicationData) => {
-    const response = await api.post("/applications", applicationData);
-    return response.data;
-  },
+/** Update an application (PATCH). */
+export const updateApplication = (id, data) =>
+  api.patch(`${BASE}/${id}`, data).then((res) => res.data);
 
-  // Update application
-  updateApplication: async (id, applicationData) => {
-    const response = await api.patch(
-      `/applications/${id}`,
-      applicationData
-    );
-    return response.data;
-  },
+/** Delete an application (DELETE). */
+export const deleteApplication = (id) =>
+  api.delete(`${BASE}/${id}`).then((res) => res.data);
 
-  // Delete application
-  deleteApplication: async (id) => {
-    const response = await api.delete(`/applications/${id}`);
-    return response.data;
-  },
-};
-
-export default applicationService;
+/** api.js already writes a friendly message into err.message. */
+export const getErrorMessage = (err) => err?.message || "Something went wrong.";
