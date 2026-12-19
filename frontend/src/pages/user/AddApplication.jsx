@@ -1,44 +1,66 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import ApplicationForm from "../../components/applications/ApplicationForm";
-import { APPLICATIONS_STORAGE_KEY } from "../../constants/applicationOptions";
 
-// Read the saved applications (or an empty list if nothing is saved yet).
-function readApplications() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(APPLICATIONS_STORAGE_KEY));
-    return Array.isArray(stored) ? stored : [];
-  } catch {
-    return [];
-  }
-}
+import ApplicationForm from "../../components/applications/ApplicationForm";
+import applicationService from "../../services/applicationService";
+import api from "../../services/api.js";
 
 const infoCards = [
-  { title: "Job details", text: "Company and position", symbol: "▤", style: "bg-blue-50 text-blue-700" },
-  { title: "Application status", text: "Stage and key dates", symbol: "◷", style: "bg-sky-50 text-sky-700" },
-  { title: "Next steps", text: "Contacts and follow-ups", symbol: "✓", style: "bg-emerald-50 text-emerald-600" },
+  {
+    title: "Job details",
+    text: "Company and position",
+    symbol: "▤",
+    style: "bg-blue-50 text-blue-700",
+  },
+  {
+    title: "Application status",
+    text: "Stage and key dates",
+    symbol: "◷",
+    style: "bg-sky-50 text-sky-700",
+  },
+  {
+    title: "Next steps",
+    text: "Contacts and follow-ups",
+    symbol: "✓",
+    style: "bg-emerald-50 text-emerald-600",
+  },
 ];
 
 export default function AddApplication() {
   const navigate = useNavigate();
   const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  function handleSubmit(values) {
+  async function handleSubmit(values) {
     try {
+      setSaving(true);
+      setSaveError("");
+
+      // Temporary test user until Login is connected to the API.
+      const usersResponse = await api.get("/users");
+      const testUser = usersResponse.data[0];
+
+      if (!testUser) {
+        throw new Error("No user found in the database.");
+      }
+
       const newApplication = {
         ...values,
-        id: crypto.randomUUID(),
+        userId: testUser.id,
         createdAt: new Date().toISOString(),
       };
-      // Newest first. In Phase 4 replace these two lines with a call to
-      // applicationService (POST to the mock API).
-      const updated = [newApplication, ...readApplications()];
-      localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      setSaveError("We couldn't save your application. Please try again.");
-      return;
+
+      await applicationService.createApplication(newApplication);
+
+      navigate("/applications");
+    } catch (error) {
+      setSaveError(
+        error.message || "We couldn't save your application. Please try again."
+      );
+    } finally {
+      setSaving(false);
     }
-    navigate("/applications");
   }
 
   return (
@@ -78,6 +100,7 @@ export default function AddApplication() {
               progress.
             </p>
           </div>
+
           <Link
             to="/applications"
             className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50 sm:self-auto"
@@ -116,7 +139,7 @@ export default function AddApplication() {
         </p>
       )}
 
-      <ApplicationForm onSubmit={handleSubmit} />
+      <ApplicationForm onSubmit={handleSubmit} submitLabel={saving ? "Saving..." : "Save Application"} />
     </div>
   );
 }
