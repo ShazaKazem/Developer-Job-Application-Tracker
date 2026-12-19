@@ -1,92 +1,76 @@
-
-import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-
+import useCurrentUser from "../../hooks/useCurrentUser";
+import useFetch from "../../hooks/useFetch";
+import { getApplicationById, getErrorMessage } from "../../services/applicationService";
 import ApplicationForm from "../../components/applications/ApplicationForm";
-import applicationService from "../../services/applicationService";
+import { APPLICATION_ROUTES } from "../../components/applications/constants";
 
 export default function EditApplication() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const user = useCurrentUser();
 
-  const [application, setApplication] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const fetchApplication = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const data = await applicationService.getApplicationById(id);
-        setApplication(data);
-      } catch (err) {
-        setError("Failed to load application. Please try again.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchApplication();
-  }, [id]);
-
-  const handleSubmit = async (values) => {
-    try {
-      await applicationService.updateApplication(id, values);
-      navigate("/applications");
-    } catch (err) {
-      setError("Failed to update application. Please try again.");
-    }
-  };
+  const { data: application, loading, error, refetch } = useFetch(
+    (signal) => getApplicationById(id, { signal }),
+    [id]
+  );
 
   if (loading) {
-    return <p className="p-8 text-center text-slate-500">Loading application...</p>;
-  }
-
-  if (error && !application) {
     return (
-      <div className="p-8 text-center">
-        <p className="mb-4 text-red-600">{error}</p>
-        <Link to="/applications" className="text-blue-700 hover:underline">
-          Back to Applications
-        </Link>
-      </div>
+      <main className="mx-auto max-w-3xl p-6" aria-busy="true">
+        <div className="h-8 w-1/3 animate-pulse rounded bg-slate-200" />
+        <div className="mt-6 h-64 animate-pulse rounded-2xl bg-slate-200" />
+      </main>
     );
   }
 
-  if (!application) return null;
+  const notFound =
+    error?.response?.status === 404 ||
+    (application && String(application.userId) !== String(user.id));
+
+  if (notFound) {
+    return (
+      <main className="mx-auto max-w-3xl p-6 text-center">
+        <h1 className="text-xl font-bold text-slate-900">Application not found</h1>
+        <Link to={APPLICATION_ROUTES.list} className="mt-4 inline-block text-blue-700 underline">
+          Back to My Applications
+        </Link>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-3xl p-6 text-center">
+        <p role="alert" className="text-red-700">{getErrorMessage(error)}</p>
+        <button
+          type="button"
+          onClick={refetch}
+          className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-white hover:bg-blue-800"
+        >
+          Retry
+        </button>
+      </main>
+    );
+  }
+
+  const handleSubmit = (values) => {
+    navigate(APPLICATION_ROUTES.list, {
+      state: {
+        action: { id: Date.now(), type: "update", appId: application.id, payload: values },
+      },
+    });
+  };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-7 sm:px-8 sm:py-10">
-      <div className="mb-7">
-        <Link
-          to="/applications"
-          className="text-sm font-semibold text-blue-700 hover:underline"
-        >
-          ← Back to My Applications
-        </Link>
-
-        <h1 className="mt-4 text-2xl font-bold text-slate-900 sm:text-3xl">
-          Edit Application
-        </h1>
-
-        <p className="mt-2 text-sm text-slate-500">
-          Update the details and progress of your job application.
-        </p>
-      </div>
-
-      {error && (
-        <p role="alert" className="mb-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </p>
-      )}
-
+    <main className="mx-auto max-w-3xl p-4 sm:p-6">
+      <h1 className="mb-6 text-2xl font-bold text-slate-900">Edit Application</h1>
       <ApplicationForm
         initialValues={application}
+        submitLabel="Save Changes"
+        cancelTo={APPLICATION_ROUTES.list}
         onSubmit={handleSubmit}
-        submitLabel="Update Application"
       />
-    </div>
+    </main>
   );
 }
