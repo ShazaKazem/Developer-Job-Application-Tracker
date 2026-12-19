@@ -27,22 +27,25 @@ const AppRoutes = () => {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      <Route element={<ProtectedRoute />}><Route element={<UserLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/jobs" element={<JobBoard />} />
-        <Route path="/jobs/:id" element={<JobDetails />} />
-        <Route path="/profile" element={<Profile />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<UserLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/jobs" element={<JobBoard />} />
+          <Route path="/jobs/:id" element={<JobDetails />} />
+          <Route path="/profile" element={<Profile />} />
 
-        <Route path="/applications" element={<MyApplications />} />
-        <Route path="/applications/add" element={<AddApplication />} />
-        <Route path="/applications/edit/:id" element={<EditApplication />} />
+          <Route path="/applications" element={<MyApplications />} />
+          <Route path="/applications/add" element={<AddApplication />} />
+          <Route path="/applications/edit/:id" element={<EditApplication />} />
 
-        <Route path="/addapplication" element={<AddApplication />} />
+          <Route path="/addapplication" element={<AddApplication />} />
 
-        <Route path="/saved-jobs" element={<SavedJobs />} />
-      </Route></Route>
+          <Route path="/saved-jobs" element={<SavedJobs />} />
+        </Route>
 
-      <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+        <Route path="/settings" element={<Settings />} />
+      </Route>
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

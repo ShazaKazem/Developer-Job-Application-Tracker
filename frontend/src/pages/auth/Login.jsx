@@ -1,18 +1,26 @@
+
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import AuthLayout from "../../components/layout/AuthLayout.jsx";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
+
   const [submitting, setSubmitting] = useState(false);
-  const [form, setForm] = useState({ email: "", password: "", remember: true });
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+    remember: true,
+  });
   const [errors, setErrors] = useState({});
   const [notice, setNotice] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const update = (event) =>
+
+  const update = (event) => {
     setForm((current) => ({
       ...current,
       [event.target.name]:
@@ -20,20 +28,40 @@ export default function Login() {
           ? event.target.checked
           : event.target.value,
     }));
+  };
 
   const submit = async (event) => {
     event.preventDefault();
+
     const next = {};
-    if (!emailPattern.test(form.email.trim())) next.email = "Enter a valid email address.";
-    if (!form.password) next.password = "Password is required.";
-    setErrors(next); setNotice("");
+
+    if (!emailPattern.test(form.email.trim())) {
+      next.email = "Enter a valid email address.";
+    }
+
+    if (!form.password) {
+      next.password = "Password is required.";
+    }
+
+    setErrors(next);
+    setNotice("");
+
     if (Object.keys(next).length) return;
+
     try {
       setSubmitting(true);
-      await login({ email: form.email, password: form.password }, form.remember);
+
+      await login(
+        { email: form.email, password: form.password },
+        form.remember
+      );
+
       navigate("/dashboard", { replace: true });
-    } catch (error) { setNotice(error.message || "Unable to log in. Please try again."); }
-    finally { setSubmitting(false); }
+    } catch (error) {
+      setNotice(error.message || "Unable to log in. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -41,12 +69,15 @@ export default function Login() {
       <p className="mb-2 text-sm font-bold uppercase tracking-widest text-blue-700">
         Welcome back
       </p>
+
       <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
         Log in to your account
       </h1>
+
       <p className="mt-3 text-slate-600">
         Your next opportunity is one step closer.
       </p>
+
       <form
         className="mt-8 space-y-5"
         onSubmit={submit}
@@ -60,6 +91,7 @@ export default function Login() {
           >
             Email address
           </label>
+
           <input
             id="login-email"
             name="email"
@@ -72,6 +104,7 @@ export default function Login() {
             aria-describedby={errors.email ? "login-email-error" : undefined}
             className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
           />
+
           {errors.email && (
             <p
               id="login-email-error"
@@ -82,6 +115,7 @@ export default function Login() {
             </p>
           )}
         </div>
+
         <div>
           <div className="mb-2 flex items-center justify-between">
             <label
@@ -90,6 +124,7 @@ export default function Login() {
             >
               Password
             </label>
+
             <button
               type="button"
               className="text-sm font-semibold text-blue-900 hover:underline"
@@ -100,6 +135,7 @@ export default function Login() {
               Forgot password?
             </button>
           </div>
+
           <div className="relative">
             <input
               id="login-password"
@@ -115,6 +151,7 @@ export default function Login() {
               }
               className="w-full rounded-xl border border-slate-300 px-4 py-3 pr-20 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
             />
+
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
@@ -124,6 +161,7 @@ export default function Login() {
               {showPassword ? "Hide" : "Show"}
             </button>
           </div>
+
           {errors.password && (
             <p
               id="login-password-error"
@@ -134,6 +172,7 @@ export default function Login() {
             </p>
           )}
         </div>
+
         <label className="flex items-center gap-3 text-sm text-slate-600">
           <input
             name="remember"
@@ -144,6 +183,7 @@ export default function Login() {
           />
           Remember me
         </label>
+
         {notice && (
           <p
             role="status"
@@ -152,9 +192,11 @@ export default function Login() {
             {notice}
           </p>
         )}
+
         <button
           type="submit"
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          disabled={submitting}
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
         >
           {submitting ? "Logging in…" : "Log in"}
         </button>
