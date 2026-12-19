@@ -1,0 +1,115 @@
+{
+  "users": [
+    {
+      "name": "Test User",
+      "email": "test1797638084070@example.com",
+      "career": "Computer Science Student",
+      "password": "12345678",
+      "role": "user",
+      "id": "IKVjZiElK44"
+    },
+    {
+      "name": "Ahmed Joker",
+      "email": "ahmedjoker.2024.chat@gmail.com",
+      "career": "Computer Science Student",
+      "password": "AhmedJoker",
+      "role": "user",
+      "id": "DUWiKsz22nU"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "1",
+      "title": "Frontend Developer",
+      "company": "Tech Solutions",
+      "location": "Cairo",
+      "type": "Full-time",
+      "experience": "Entry Level",
+      "description": "Build modern web applications.",
+      "requirements": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "skills": [
+        "React",
+        "JavaScript"
+      ]
+    },
+    {
+      "id": "2",
+      "title": "React Developer Intern",
+      "company": "Digital Agency",
+      "location": "Giza",
+      "type": "Internship",
+      "experience": "Entry Level",
+      "description": "Work with the frontend development team.",
+      "requirements": [
+        "JavaScript",
+        "React"
+      ],
+      "skills": [
+        "React",
+        "CSS"
+      ]
+    },
+    {
+      "id": "3",
+      "title": "Junior UI Developer",
+      "company": "Creative Studio",
+      "location": "Remote",
+      "type": "Part-time",
+      "experience": "Junior",
+      "description": "Create responsive user interfaces.",
+      "requirements": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "skills": [
+        "CSS",
+        "React"
+      ]
+    },
+    {
+      "id": "4",
+      "title": "Frontend Engineer",
+      "company": "Global Tech",
+      "location": "Cairo",
+      "type": "Full-time",
+      "experience": "Mid Level",
+      "description": "Develop and maintain frontend applications.",
+      "requirements": [
+        "React",
+        "JavaScript",
+        "API"
+      ],
+      "skills": [
+        "React",
+        "API Integration"
+      ]
+    }
+  ],
+  "applications": [
+    {
+      "stage": "Applied",
+      "employmentType": "Full-time",
+      "contactName": "",
+      "userId": "DUWiKsz22nU",
+      "workArrangement": "Remote",
+      "company": "Test Company",
+      "personalNotes": "Testing POST API",
+      "followUpDate": "",
+      "jobUrl": "",
+      "contactEmail": "",
+      "applicationDate": "2026-12-19",
+      "interviewNotes": "",
+      "createdAt": "2026-12-19T03:17:52.1498418+02:00",
+      "experienceLevel": "Entry-level",
+      "jobTitle": "Test Developer",
+      "id": "KSkSDGA8cM8"
+    }
+  ],
+  "savedJobs": [],
+  "$schema": "./node_modules/json-server/schema.json"
+}
