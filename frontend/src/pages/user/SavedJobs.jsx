@@ -1,58 +1,107 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import jobsData from "../../data/jobsData";
 
-const STORAGE_KEY = "savedJobs";
+import savedJobService from "../../services/savedJobService";
+import jobService from "../../services/jobService";
+import api from "../../services/api.js";
 
 const SavedJobs = () => {
-  const [savedIds, setSavedIds] = useState(() => {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  });
-
+  const [savedRecords, setSavedRecords] = useState([]);
+  const [jobs, setJobs] = useState([]);
   const [searchValue, setSearchValue] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Keep the page updated when saved jobs change
   useEffect(() => {
-    const updateSavedJobs = () => {
-      setSavedIds(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    const fetchSavedJobs = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        // Temporary test user until Login integration is completed
+        const usersResponse = await api.get("/users");
+        const testUser = usersResponse.data[0];
+
+        if (!testUser) {
+          throw new Error("No user found in the database.");
+        }
+
+        const [savedData, jobsData] = await Promise.all([
+          savedJobService.getUserSavedJobs(testUser.id),
+          jobService.getAllJobs(),
+        ]);
+
+        setSavedRecords(savedData);
+
+        const savedJobIds = savedData.map((item) => String(item.jobId));
+
+        setJobs(
+          jobsData.filter((job) =>
+            savedJobIds.includes(String(job.id))
+          )
+        );
+      } catch (err) {
+        setError(err.message || "Failed to load saved jobs.");
+      } finally {
+        setLoading(false);
+      }
     };
 
-    window.addEventListener("savedJobsUpdated", updateSavedJobs);
-    window.addEventListener("storage", updateSavedJobs);
-
-    return () => {
-      window.removeEventListener("savedJobsUpdated", updateSavedJobs);
-      window.removeEventListener("storage", updateSavedJobs);
-    };
+    fetchSavedJobs();
   }, []);
 
-  const savedJobs = useMemo(() => {
-    return jobsData.filter((job) => savedIds.includes(job.id));
-  }, [savedIds]);
-
-  const filteredJobs = savedJobs.filter((job) => {
+  const filteredJobs = useMemo(() => {
     const search = searchValue.toLowerCase();
 
-    return (
-      job.title.toLowerCase().includes(search) ||
-      job.company.toLowerCase().includes(search) ||
-      job.location.toLowerCase().includes(search)
+    return jobs.filter(
+      (job) =>
+        job.title.toLowerCase().includes(search) ||
+        job.company.toLowerCase().includes(search) ||
+        job.location.toLowerCase().includes(search)
     );
-  });
+  }, [jobs, searchValue]);
 
-  const handleRemoveJob = (jobId) => {
-    const updatedIds = savedIds.filter((id) => id !== jobId);
+  const handleRemoveJob = async (jobId) => {
+    try {
+      const record = savedRecords.find(
+        (item) => String(item.jobId) === String(jobId)
+      );
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedIds));
-    setSavedIds(updatedIds);
+      if (!record) return;
 
-    window.dispatchEvent(new Event("savedJobsUpdated"));
+      await savedJobService.removeSavedJob(record.id);
+
+      setSavedRecords((current) =>
+        current.filter((item) => item.id !== record.id)
+      );
+
+      setJobs((current) =>
+        current.filter((job) => String(job.id) !== String(jobId))
+      );
+    } catch (err) {
+      setError(err.message || "Failed to remove saved job.");
+    }
   };
+
+  if (loading) {
+    return (
+      <p className="py-10 text-center text-gray-500">
+        Loading saved jobs...
+      </p>
+    );
+  }
+
+  if (error) {
+    return (
+      <p className="rounded-lg bg-red-50 p-4 text-red-600">
+        {error}
+      </p>
+    );
+  }
 
   return (
     <div className="space-y-7">
-      {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <p className="text-sm font-medium text-indigo-600">
@@ -76,7 +125,6 @@ const SavedJobs = () => {
         </Link>
       </div>
 
-      {/* Summary Card */}
       <div className="rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-white p-6">
         <div className="flex items-center gap-4">
           <div className="grid h-14 w-14 place-items-center rounded-xl bg-indigo-100 text-2xl">
@@ -89,40 +137,33 @@ const SavedJobs = () => {
             </p>
 
             <h2 className="text-3xl font-bold text-gray-900">
-              {savedJobs.length}
+              {jobs.length}
             </h2>
           </div>
         </div>
       </div>
 
-      {/* Search */}
-      {savedJobs.length > 0 && (
-        <div>
-          <input
-            type="text"
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            placeholder="Search saved jobs by title, company, or location..."
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-          />
-        </div>
+      {jobs.length > 0 && (
+        <input
+          type="text"
+          value={searchValue}
+          onChange={(e) => setSearchValue(e.target.value)}
+          placeholder="Search saved jobs by title, company, or location..."
+          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+        />
       )}
 
-      {/* Jobs Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900">
-            Your Bookmarked Opportunities
-          </h2>
+      <div>
+        <h2 className="text-xl font-semibold text-gray-900">
+          Your Bookmarked Opportunities
+        </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
-            {filteredJobs.length} {filteredJobs.length === 1 ? "job" : "jobs"} found
-          </p>
-        </div>
+        <p className="mt-1 text-sm text-gray-500">
+          {filteredJobs.length} {filteredJobs.length === 1 ? "job" : "jobs"} found
+        </p>
       </div>
 
-      {/* Empty State */}
-      {savedJobs.length === 0 ? (
+      {jobs.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-indigo-50 text-3xl">
             🔖
@@ -133,8 +174,7 @@ const SavedJobs = () => {
           </h3>
 
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
-            You haven't saved any jobs yet. Explore the job board and
-            bookmark opportunities that match your career goals.
+            You haven't saved any jobs yet. Explore the job board and bookmark opportunities that match your career goals.
           </p>
 
           <Link
@@ -149,6 +189,7 @@ const SavedJobs = () => {
           <p className="font-medium text-gray-700">
             No jobs match your search.
           </p>
+
           <button
             onClick={() => setSearchValue("")}
             className="mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-800"

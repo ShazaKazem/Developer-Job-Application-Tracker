@@ -1,7 +1,8 @@
 
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 
-import jobsData from "../../data/jobsData";
+import jobService from "../../services/jobService";
 
 import JobDetailsHeader from "../../components/jobs/JobDetailsHeader";
 import JobDescription from "../../components/jobs/JobDescription";
@@ -11,11 +12,37 @@ import JobActions from "../../components/jobs/JobActions";
 const JobDetails = () => {
   const { id } = useParams();
 
-  // Find selected job
-  const job = jobsData.find((item) => item.id === Number(id));
+  const [job, setJob] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Handle invalid job ID
-  if (!job) {
+  useEffect(() => {
+    const fetchJob = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await jobService.getJobById(id);
+        setJob(data);
+      } catch (err) {
+        setError("Failed to load job details. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchJob();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-64 items-center justify-center">
+        <p className="text-gray-500">Loading job details...</p>
+      </div>
+    );
+  }
+
+  if (error || !job) {
     return (
       <div className="flex min-h-64 flex-col items-center justify-center px-4 py-12 text-center">
         <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
@@ -23,7 +50,7 @@ const JobDetails = () => {
         </h2>
 
         <p className="mt-2 max-w-sm text-sm leading-6 text-gray-500">
-          The job you are looking for does not exist.
+          {error || "The job you are looking for does not exist."}
         </p>
 
         <Link
