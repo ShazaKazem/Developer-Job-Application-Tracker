@@ -1,56 +1,62 @@
 
 import { Link } from "react-router-dom";
 
-const defaultApplications = [
-  {
-    id: 1,
-    title: "Frontend Developer Intern",
-    company: "Tech Company",
-    date: "Oct 20, 2026",
-    status: "Applied",
-  },
-  {
-    id: 2,
-    title: "React Developer",
-    company: "Digital Solutions",
-    date: "Oct 18, 2026",
-    status: "Interview",
-  },
-  {
-    id: 3,
-    title: "Software Engineer Intern",
-    company: "Innovation Labs",
-    date: "Oct 15, 2026",
-    status: "Offer",
-  },
-];
-
 const statusStyles = {
-  Applied: "bg-blue-50 text-blue-700",
-  Interview: "bg-yellow-50 text-yellow-700",
-  Offer: "bg-green-50 text-green-700",
-  Rejected: "bg-red-50 text-red-700",
+  Saved:
+    "bg-gray-100 text-gray-700 dark:bg-gray-500/15 dark:text-gray-300",
+
+  Applied:
+    "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400",
+
+  Screening:
+    "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400",
+
+  Interview:
+    "bg-yellow-50 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-400",
+
+  Offer:
+    "bg-green-50 text-green-700 dark:bg-green-500/15 dark:text-green-400",
+
+  Rejected:
+    "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-400",
+
+  Closed:
+    "bg-gray-100 text-gray-700 dark:bg-gray-500/15 dark:text-gray-300",
 };
 
-export default function RecentApplications({
-  applications = defaultApplications,
-}) {
+const formatDate = (date) => {
+  if (!date) return "N/A";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) return "N/A";
+
+  return parsedDate.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
+
+export default function RecentApplications({ applications = [] }) {
   return (
-    <section className="mt-6 min-w-0 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
+    <section className="mt-6 min-w-0 rounded-2xl border border-light-border bg-light-surface p-4 shadow-sm transition-colors duration-300 dark:border-dark-border dark:bg-dark-surface sm:mt-8 sm:p-6">
+
+      {/* Section Header */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-gray-900 sm:text-xl">
+          <h2 className="text-lg font-bold text-light-text dark:text-dark-text sm:text-xl">
             Recent Applications
           </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-light-muted dark:text-dark-muted">
             Keep track of your latest job applications.
           </p>
         </div>
 
         <Link
           to="/applications"
-          className="shrink-0 text-sm font-semibold text-indigo-600 transition hover:text-indigo-800"
+          className="shrink-0 text-sm font-semibold text-indigo-600 transition hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
         >
           View All →
         </Link>
@@ -61,15 +67,15 @@ export default function RecentApplications({
         {applications.map((application) => (
           <article
             key={application.id}
-            className="rounded-xl border border-gray-100 p-4"
+            className="rounded-xl border border-light-border bg-light-elevated p-4 transition-colors duration-300 dark:border-dark-border dark:bg-dark-elevated"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <h3 className="break-words text-sm font-semibold text-gray-900">
+                <h3 className="break-words text-sm font-semibold text-light-text dark:text-dark-text">
                   {application.title}
                 </h3>
 
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-sm text-light-muted dark:text-dark-muted">
                   {application.company}
                 </p>
               </div>
@@ -77,21 +83,21 @@ export default function RecentApplications({
               <span
                 className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
                   statusStyles[application.status] ||
-                  "bg-gray-100 text-gray-700"
+                  "bg-gray-100 text-gray-700 dark:bg-gray-500/15 dark:text-gray-300"
                 }`}
               >
                 {application.status}
               </span>
             </div>
 
-            <p className="mt-3 text-xs text-gray-500">
-              Applied: {application.date}
+            <p className="mt-3 text-xs text-light-faint dark:text-dark-faint">
+              Applied: {formatDate(application.date)}
             </p>
           </article>
         ))}
 
         {applications.length === 0 && (
-          <p className="py-8 text-center text-sm text-gray-500">
+          <p className="py-8 text-center text-sm text-light-muted dark:text-dark-muted">
             No applications found.
           </p>
         )}
@@ -101,42 +107,48 @@ export default function RecentApplications({
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-gray-200 text-gray-500">
+            <tr className="border-b border-light-border text-light-muted dark:border-dark-border dark:text-dark-muted">
               <th scope="col" className="px-4 py-3 font-medium">
                 Job Title
               </th>
+
               <th scope="col" className="px-4 py-3 font-medium">
                 Company
               </th>
+
               <th scope="col" className="px-4 py-3 font-medium">
                 Date Applied
               </th>
+
               <th scope="col" className="px-4 py-3 font-medium">
                 Status
               </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-light-border dark:divide-dark-border">
             {applications.map((application) => (
               <tr
                 key={application.id}
-                className="transition hover:bg-gray-50"
+                className="transition-colors hover:bg-light-hover dark:hover:bg-dark-hover"
               >
-                <td className="px-4 py-4 font-semibold text-gray-900">
+                <td className="px-4 py-4 font-semibold text-light-text dark:text-dark-text">
                   {application.title}
                 </td>
-                <td className="px-4 py-4 text-gray-600">
+
+                <td className="px-4 py-4 text-light-muted dark:text-dark-muted">
                   {application.company}
                 </td>
-                <td className="whitespace-nowrap px-4 py-4 text-gray-600">
-                  {application.date}
+
+                <td className="whitespace-nowrap px-4 py-4 text-light-muted dark:text-dark-muted">
+                  {formatDate(application.date)}
                 </td>
+
                 <td className="px-4 py-4">
                   <span
                     className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
                       statusStyles[application.status] ||
-                      "bg-gray-100 text-gray-700"
+                      "bg-gray-100 text-gray-700 dark:bg-gray-500/15 dark:text-gray-300"
                     }`}
                   >
                     {application.status}
@@ -149,7 +161,7 @@ export default function RecentApplications({
               <tr>
                 <td
                   colSpan="4"
-                  className="px-4 py-10 text-center text-gray-500"
+                  className="px-4 py-10 text-center text-light-muted dark:text-dark-muted"
                 >
                   No applications found.
                 </td>

@@ -1,53 +1,71 @@
-
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 
-import Home from "../pages/public/Home";
-import NotFound from "../pages/public/NotFound";
+// Public Pages
+const Home = lazy(() => import("../pages/public/Home"));
+const NotFound = lazy(() => import("../pages/public/NotFound"));
 
-import Login from "../pages/auth/Login";
-import Register from "../pages/auth/Register";
+// Auth Pages
+const Login = lazy(() => import("../pages/auth/Login"));
+const Register = lazy(() => import("../pages/auth/Register"));
 
-import Dashboard from "../pages/user/Dashboard";
-import JobBoard from "../pages/user/JobBoard";
-import JobDetails from "../pages/user/JobDetails";
-import Settings from "../pages/user/Settings";
-import Profile from "../pages/user/Profile";
-import AddApplication from "../pages/user/AddApplication";
-import MyApplications from "../pages/user/MyApplications";
-import EditApplication from "../pages/user/EditApplication";
+// User Pages
+const Dashboard = lazy(() => import("../pages/user/Dashboard"));
+const JobBoard = lazy(() => import("../pages/user/JobBoard"));
+const JobDetails = lazy(() => import("../pages/user/JobDetails"));
+const Settings = lazy(() => import("../pages/user/Settings"));
+const Profile = lazy(() => import("../pages/user/Profile"));
+const AddApplication = lazy(() => import("../pages/user/AddApplication"));
+const MyApplications = lazy(() => import("../pages/user/MyApplications"));
+const EditApplication = lazy(() => import("../pages/user/EditApplication"));
+const SavedJobs = lazy(() => import("../pages/user/SavedJobs"));
 
-import SavedJobs from "../pages/user/SavedJobs";
+// Layout & Protection
 import UserLayout from "../components/layout/UserLayout";
 import ProtectedRoute from "./ProtectedRoute";
 
 const AppRoutes = () => {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-light-bg text-light-text dark:bg-dark-bg dark:text-dark-text">
+          <div className="text-center">
+            <div className="mx-auto size-10 animate-spin rounded-full border-4 border-light-border border-t-blue-700 dark:border-dark-border dark:border-t-blue-400" />
+            <p className="mt-4 text-sm font-medium">Loading page...</p>
+          </div>
+        </div>
+      }
+    >
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
-      <Route element={<ProtectedRoute />}>
-        <Route element={<UserLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/jobs" element={<JobBoard />} />
-          <Route path="/jobs/:id" element={<JobDetails />} />
-          <Route path="/profile" element={<Profile />} />
+        <Route element={<ProtectedRoute />}>
+          <Route element={<UserLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/jobs" element={<JobBoard />} />
+            <Route path="/jobs/:id" element={<JobDetails />} />
+            <Route path="/profile" element={<Profile />} />
 
-          <Route path="/applications" element={<MyApplications />} />
-          <Route path="/applications/add" element={<AddApplication />} />
-          <Route path="/applications/edit/:id" element={<EditApplication />} />
+            <Route path="/applications" element={<MyApplications />} />
+            <Route path="/applications/add" element={<AddApplication />} />
+            <Route
+              path="/applications/edit/:id"
+              element={<EditApplication />}
+            />
 
-          <Route path="/addapplication" element={<AddApplication />} />
+            <Route path="/addapplication" element={<AddApplication />} />
 
-          <Route path="/saved-jobs" element={<SavedJobs />} />
+            <Route path="/saved-jobs" element={<SavedJobs />} />
+          </Route>
+
+          <Route path="/settings" element={<Settings />} />
         </Route>
 
-        <Route path="/settings" element={<Settings />} />
-      </Route>
-
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 };
 

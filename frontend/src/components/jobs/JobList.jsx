@@ -1,15 +1,14 @@
-
 import JobCard from "./JobCard";
 
 const JobList = ({ jobs, savedJobs, onSave }) => {
   if (jobs.length === 0) {
     return (
-      <div className="flex min-h-48 flex-col items-center justify-center rounded-xl border border-gray-200 bg-white p-6 text-center sm:p-10">
-        <h3 className="text-lg font-semibold text-gray-800">
+      <div className="flex min-h-48 flex-col items-center justify-center rounded-xl border border-light-border bg-light-surface p-6 text-center transition-colors duration-300 sm:p-10 dark:border-dark-border dark:bg-dark-surface">
+        <h3 className="text-lg font-semibold text-light-text dark:text-dark-text">
           No Jobs Found
         </h3>
 
-        <p className="mt-2 text-sm leading-6 text-gray-500">
+        <p className="mt-2 text-sm leading-6 text-light-muted dark:text-dark-muted">
           Try changing your search or filters.
         </p>
       </div>
@@ -22,7 +21,7 @@ const JobList = ({ jobs, savedJobs, onSave }) => {
         <JobCard
           key={job.id}
           job={job}
-          isSaved={savedJobs.includes(job.id)}
+          isSaved={savedJobs.includes(String(job.id))}
           onSave={onSave}
         />
       ))}
