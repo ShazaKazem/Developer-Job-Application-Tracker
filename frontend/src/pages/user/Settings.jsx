@@ -1,12 +1,11 @@
-
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
-import {
-  changeUserPassword,
-  deleteUser,
-} from "../../services/authService";
+import UserSidebar from "../../components/layout/UserSidebar";
+
+import { changeUserPassword, deleteUser } from "../../services/authService";
 
 const defaultPreferences = {
   emailNotifications: true,
@@ -17,39 +16,54 @@ const defaultPreferences = {
   location: "Cairo, Egypt",
 };
 
+const fieldClass =
+  "w-full rounded-xl border border-light-border bg-light-input px-4 py-3 text-sm text-light-text outline-none transition placeholder:text-light-faint focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:border-dark-border dark:bg-dark-input dark:text-dark-text dark:placeholder:text-dark-faint dark:focus:ring-blue-500/20";
+
+const labelClass =
+  "mb-2 block text-sm font-semibold text-light-muted dark:text-dark-muted";
+
+const sectionClass =
+  "rounded-2xl border border-light-border bg-light-surface p-5 shadow-sm transition-colors duration-300 sm:p-7 dark:border-dark-border dark:bg-dark-surface";
+
+const headingClass = "text-xl font-bold text-light-text dark:text-dark-text";
+
+const descriptionClass = "mt-1 text-sm text-light-muted dark:text-dark-muted";
+
+const primaryButtonClass =
+  "mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60";
+
 function Field({ label, id, ...props }) {
   return (
-    <div>
-      <label
-        htmlFor={id}
-        className="mb-2 block text-sm font-semibold text-slate-700"
-      >
+    <div className="min-w-0">
+      <label htmlFor={id} className={labelClass}>
         {label}
       </label>
-      <input
-        id={id}
-        {...props}
-        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-      />
+
+      <input id={id} {...props} className={fieldClass} />
     </div>
   );
 }
 
 function ToggleRow({ id, title, description, checked, onChange }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-slate-100 py-4 last:border-0">
-      <div>
-        <label htmlFor={id} className="text-sm font-semibold text-slate-800">
+    <div className="flex items-center justify-between gap-4 border-b border-light-border py-4 last:border-0 dark:border-dark-border">
+      <div className="min-w-0">
+        <label
+          htmlFor={id}
+          className="text-sm font-semibold text-light-text dark:text-dark-text"
+        >
           {title}
         </label>
-        <p className="mt-1 text-sm text-slate-600">{description}</p>
+
+        <p className={descriptionClass}>{description}</p>
       </div>
+
       <input
         id={id}
         type="checkbox"
         checked={checked}
         onChange={onChange}
-        className="size-5 shrink-0 rounded accent-blue-700"
+        className="size-5 shrink-0 cursor-pointer rounded accent-blue-700"
       />
     </div>
   );
@@ -57,6 +71,7 @@ function ToggleRow({ id, title, description, checked, onChange }) {
 
 export default function Settings() {
   const navigate = useNavigate();
+
   const { user, refreshUser, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
@@ -73,11 +88,13 @@ export default function Settings() {
 
   const [saved, setSaved] = useState("");
   const [showPasswordForm, setShowPasswordForm] = useState(false);
+
   const [passwords, setPasswords] = useState({
     current: "",
     next: "",
     confirm: "",
   });
+
   const [passwordError, setPasswordError] = useState("");
 
   useEffect(() => {
@@ -154,11 +171,7 @@ export default function Settings() {
     }
 
     try {
-      await changeUserPassword(
-        user.id,
-        passwords.current,
-        passwords.next
-      );
+      await changeUserPassword(user.id, passwords.current, passwords.next);
 
       setPasswords({
         current: "",
@@ -176,7 +189,7 @@ export default function Settings() {
   const deleteAccount = async () => {
     if (
       !window.confirm(
-        "Are you sure you want to delete this demo account? This cannot be undone."
+        "Are you sure you want to delete this demo account? This cannot be undone.",
       )
     ) {
       return;
@@ -201,128 +214,28 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 md:grid md:grid-cols-[250px_1fr]">
+    <div className="min-h-screen bg-light-bg text-light-text transition-colors duration-300 md:grid md:grid-cols-[250px_1fr] dark:bg-dark-bg dark:text-dark-text">
+      {/* Theme Toggle */}
       <div className="fixed right-4 top-4 z-30">
         <button
           type="button"
           onClick={toggleTheme}
-          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm"
+          className="rounded-xl border border-light-border bg-light-surface px-4 py-2 text-sm font-semibold text-light-text shadow-sm transition hover:bg-light-hover dark:border-dark-border dark:bg-dark-surface dark:text-dark-text dark:hover:bg-dark-hover"
         >
           {theme === "dark" ? "☀ Light mode" : "🌙 Dark mode"}
         </button>
       </div>
 
-      <aside className="hidden min-h-screen flex-col bg-slate-950 p-5 text-white md:flex">
-        <a
-          href="/settings"
-          className="mb-9 flex items-center gap-3 text-xl font-extrabold"
-        >
-          <span className="grid size-10 place-items-center rounded-xl bg-blue-700">
-            D
-          </span>
-          DevTrack
-        </a>
+      {/* Sidebar */}
+      <UserSidebar />
 
-        <nav
-          aria-label="Workspace navigation"
-          className="flex flex-col gap-2"
-        >
-          <NavLink
-            to="/"
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                isActive
-                  ? "bg-blue-700 text-white"
-                  : "text-slate-300 hover:bg-slate-800"
-              }`
-            }
-          >
-            <span>🏠</span>Home
-          </NavLink>
-
-          <NavLink
-            to="/dashboard"
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                isActive
-                  ? "bg-blue-700 text-white"
-                  : "text-slate-300 hover:bg-slate-800"
-              }`
-            }
-          >
-            <span>📊</span>Dashboard
-          </NavLink>
-
-          <NavLink
-            to="/jobs"
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                isActive
-                  ? "bg-blue-700 text-white"
-                  : "text-slate-300 hover:bg-slate-800"
-              }`
-            }
-          >
-            <span>💼</span>Find Job
-          </NavLink>
-
-          <NavLink
-            to="/applications"
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                isActive
-                  ? "bg-blue-700 text-white"
-                  : "text-slate-300 hover:bg-slate-800"
-              }`
-            }
-          >
-            <span>📋</span>My Applications
-          </NavLink>
-
-          <NavLink
-            to="/saved-jobs"
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                isActive
-                  ? "bg-blue-700 text-white"
-                  : "text-slate-300 hover:bg-slate-800"
-              }`
-            }
-          >
-            <span>🔖</span>Saved Jobs
-          </NavLink>
-
-          <NavLink
-            to="/settings"
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                isActive
-                  ? "bg-blue-700 text-white"
-                  : "text-slate-300 hover:bg-slate-800"
-              }`
-            }
-          >
-            <span>⚙️</span>Settings
-          </NavLink>
-
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-slate-300 hover:bg-red-900"
-          >
-            <span>🚪</span>Log out
-          </button>
-        </nav>
-
-        <p className="mt-auto border-t border-slate-800 pt-5 text-xs text-slate-400">
-          © 2026 DevTrack
-        </p>
-      </aside>
-
+      {/* Main Content */}
       <main className="mx-auto w-full max-w-5xl px-4 py-7 sm:px-8 sm:py-10 lg:px-12">
+        {/* Mobile Header */}
         <div className="mb-7 flex items-center justify-between md:hidden">
           <a
             href="/settings"
-            className="flex items-center gap-2 font-extrabold text-slate-900"
+            className="flex items-center gap-2 font-extrabold text-light-text dark:text-dark-text"
           >
             <span className="grid size-9 place-items-center rounded-lg bg-blue-700 text-white">
               D
@@ -332,48 +245,46 @@ export default function Settings() {
 
           <button
             onClick={handleLogout}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700"
+            className="rounded-lg border border-light-border bg-light-surface px-3 py-2 text-sm font-semibold text-light-muted dark:border-dark-border dark:bg-dark-surface dark:text-dark-text"
           >
             Log out
           </button>
         </div>
 
+        {/* Page Header */}
         <header className="mb-8">
-          <p className="text-sm font-bold uppercase tracking-widest text-blue-700">
+          <p className="text-sm font-bold uppercase tracking-widest text-blue-700 dark:text-blue-400">
             My workspace
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-light-text dark:text-dark-text sm:text-4xl">
             Settings
           </h1>
-          <p className="mt-2 text-slate-600">
+
+          <p className={descriptionClass}>
             Manage your account and tailor your job search experience.
           </p>
         </header>
 
+        {/* Success / Error Message */}
         {saved && (
           <p
             role="status"
-            className="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800"
+            className="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800 dark:border-green-500/20 dark:bg-green-500/10 dark:text-green-400"
           >
             {saved}
           </p>
         )}
 
         <div className="space-y-6">
-          <section
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
-            aria-labelledby="account-title"
-          >
+          {/* Account Information */}
+          <section className={sectionClass} aria-labelledby="account-title">
             <div className="mb-6">
-              <h2
-                id="account-title"
-                className="text-xl font-bold text-slate-900"
-              >
+              <h2 id="account-title" className={headingClass}>
                 Account information
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Update your personal details.
-              </p>
+
+              <p className={descriptionClass}>Update your personal details.</p>
             </div>
 
             <form onSubmit={saveAccount}>
@@ -411,12 +322,10 @@ export default function Settings() {
                 />
 
                 <div>
-                  <label
-                    htmlFor="account-career"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
-                  >
+                  <label htmlFor="account-career" className={labelClass}>
                     Career status
                   </label>
+
                   <select
                     id="account-career"
                     value={account.career}
@@ -426,7 +335,7 @@ export default function Settings() {
                         career: event.target.value,
                       }))
                     }
-                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900"
+                    className={fieldClass}
                   >
                     <option>Computer Science Student</option>
                     <option>Fresh Graduate</option>
@@ -436,26 +345,22 @@ export default function Settings() {
                 </div>
               </div>
 
-              <button
-                type="submit"
-                className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-              >
+              <button type="submit" className={primaryButtonClass}>
                 Save changes
               </button>
             </form>
           </section>
 
+          {/* Notifications */}
           <section
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+            className={sectionClass}
             aria-labelledby="notifications-title"
           >
-            <h2
-              id="notifications-title"
-              className="text-xl font-bold text-slate-900"
-            >
+            <h2 id="notifications-title" className={headingClass}>
               Notifications
             </h2>
-            <p className="mb-3 mt-1 text-sm text-slate-600">
+
+            <p className="mb-3 mt-1 text-sm text-light-muted dark:text-dark-muted">
               Choose the updates you want to receive.
             </p>
 
@@ -510,41 +415,35 @@ export default function Settings() {
             <button
               type="button"
               onClick={savePreferences}
-              className="mt-3 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
+              className="mt-3 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800"
             >
               Save notification settings
             </button>
           </section>
 
-          <section
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
-            aria-labelledby="jobs-title"
-          >
-            <h2
-              id="jobs-title"
-              className="text-xl font-bold text-slate-900"
-            >
+          {/* Job Preferences */}
+          <section className={sectionClass} aria-labelledby="jobs-title">
+            <h2 id="jobs-title" className={headingClass}>
               Job preferences
             </h2>
-            <p className="mb-5 mt-1 text-sm text-slate-600">
+
+            <p className="mb-5 mt-1 text-sm text-light-muted dark:text-dark-muted">
               Personalize the opportunities you want to see.
             </p>
 
             <form onSubmit={savePreferences}>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="job-type"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
-                  >
+                  <label htmlFor="job-type" className={labelClass}>
                     Preferred job type
                   </label>
+
                   <select
                     id="job-type"
                     name="jobType"
                     value={preferences.jobType}
                     onChange={updatePreference}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm"
+                    className={fieldClass}
                   >
                     <option>Full-time</option>
                     <option>Internship</option>
@@ -554,18 +453,16 @@ export default function Settings() {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="work-mode"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
-                  >
+                  <label htmlFor="work-mode" className={labelClass}>
                     Preferred work mode
                   </label>
+
                   <select
                     id="work-mode"
                     name="workMode"
                     value={preferences.workMode}
                     onChange={updatePreference}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm"
+                    className={fieldClass}
                   >
                     <option>Remote</option>
                     <option>Hybrid</option>
@@ -586,33 +483,30 @@ export default function Settings() {
                 </div>
               </div>
 
-              <button
-                type="submit"
-                className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
-              >
+              <button type="submit" className={primaryButtonClass}>
                 Save preferences
               </button>
             </form>
           </section>
 
-          <section
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
-            aria-labelledby="security-title"
-          >
-            <h2
-              id="security-title"
-              className="text-xl font-bold text-slate-900"
-            >
+          {/* Security & Account */}
+          <section className={sectionClass} aria-labelledby="security-title">
+            <h2 id="security-title" className={headingClass}>
               Security & account
             </h2>
-            <p className="mb-4 mt-1 text-sm text-slate-600">
+
+            <p className="mb-4 mt-1 text-sm text-light-muted dark:text-dark-muted">
               Manage your account access.
             </p>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 py-4">
+            {/* Password */}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-light-border py-4 dark:border-dark-border">
               <div>
-                <h3 className="font-semibold text-slate-900">Password</h3>
-                <p className="text-sm text-slate-600">
+                <h3 className="font-semibold text-light-text dark:text-dark-text">
+                  Password
+                </h3>
+
+                <p className="text-sm text-light-muted dark:text-dark-muted">
                   Keep your account secure.
                 </p>
               </div>
@@ -620,16 +514,17 @@ export default function Settings() {
               <button
                 type="button"
                 onClick={() => setShowPasswordForm((value) => !value)}
-                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-blue-900 hover:bg-blue-50"
+                className="rounded-xl border border-light-border px-4 py-2 text-sm font-semibold text-blue-700 transition hover:bg-light-hover dark:border-dark-border dark:text-blue-400 dark:hover:bg-dark-hover"
               >
                 {showPasswordForm ? "Cancel" : "Change password"}
               </button>
             </div>
 
+            {/* Password Form */}
             {showPasswordForm && (
               <form
                 onSubmit={changePassword}
-                className="grid gap-4 border-b border-slate-100 py-5 sm:grid-cols-3"
+                className="grid gap-4 border-b border-light-border py-5 dark:border-dark-border sm:grid-cols-3"
               >
                 <Field
                   id="current-password"
@@ -675,14 +570,17 @@ export default function Settings() {
 
                 <div className="sm:col-span-3">
                   {passwordError && (
-                    <p role="alert" className="mb-3 text-sm text-red-600">
+                    <p
+                      role="alert"
+                      className="mb-3 text-sm text-red-600 dark:text-red-400"
+                    >
                       {passwordError}
                     </p>
                   )}
 
                   <button
                     type="submit"
-                    className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
+                    className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800"
                   >
                     Update password
                   </button>
@@ -690,10 +588,14 @@ export default function Settings() {
               </form>
             )}
 
+            {/* Delete Account */}
             <div className="flex flex-wrap items-center justify-between gap-4 py-4">
               <div>
-                <h3 className="font-semibold text-red-700">Delete account</h3>
-                <p className="text-sm text-slate-600">
+                <h3 className="font-semibold text-red-700 dark:text-red-400">
+                  Delete account
+                </h3>
+
+                <p className="text-sm text-light-muted dark:text-dark-muted">
                   Remove this demo account and its saved preferences.
                 </p>
               </div>
@@ -701,7 +603,7 @@ export default function Settings() {
               <button
                 type="button"
                 onClick={deleteAccount}
-                className="rounded-xl border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+                className="rounded-xl border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10"
               >
                 Delete account
               </button>

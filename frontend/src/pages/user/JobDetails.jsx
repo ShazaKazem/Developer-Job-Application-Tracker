@@ -74,7 +74,7 @@ const JobDetails = () => {
         skills={job.skills}
       />
 
-      <JobActions jobId={job.id} />
+      <JobActions job={job} />
     </div>
   );
 };

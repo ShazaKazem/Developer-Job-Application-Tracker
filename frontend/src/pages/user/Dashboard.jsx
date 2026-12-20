@@ -1,52 +1,153 @@
-import { useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
+
+import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
+import { getApplications } from "../../services/applicationService";
 
 import StatCard from "../../components/dashboard/StatCard";
 import ApplicationsChart from "../../components/dashboard/ApplicationsChart";
 import RecentApplications from "../../components/dashboard/RecentApplications";
 
 export default function Dashboard() {
-  const [stats] = useState({
-    total: 16,
-    interviews: 6,
-    offers: 2,
-    rejected: 3,
-  });
+  const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
-  const [recentApplications] = useState([
-    {
-      id: 1,
-      title: "Frontend Developer Intern",
-      company: "Tech Company",
-      date: "Oct 20, 2026",
-      status: "Applied",
-    },
-    {
-      id: 2,
-      title: "React Developer",
-      company: "Digital Solutions",
-      date: "Oct 18, 2026",
-      status: "Interview",
-    },
-    {
-      id: 3,
-      title: "Software Engineer Intern",
-      company: "Innovation Labs",
-      date: "Oct 15, 2026",
-      status: "Offer",
-    },
-  ]);
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch applications belonging to the logged-in user
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchApplications() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getApplications(user.id);
+
+        if (isMounted) {
+          setApplications(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            err.message || "Failed to load applications. Please try again."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    if (user?.id) {
+      fetchApplications();
+    } else {
+      setApplications([]);
+      setLoading(false);
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user?.id]);
+
+  // Calculate dashboard statistics
+  const stats = useMemo(() => ({
+    total: applications.length,
+    interviews: applications.filter(
+      (app) => app.stage === "Interview"
+    ).length,
+    offers: applications.filter((app) => app.stage === "Offer").length,
+    rejected: applications.filter(
+      (app) => app.stage === "Rejected"
+    ).length,
+  }), [applications]);
+
+  // Get the three most recent applications
+  const recentApplications = useMemo(() => {
+    return [...applications]
+      .sort((a, b) => {
+        const dateA = new Date(a.createdAt || a.applicationDate || 0);
+        const dateB = new Date(b.createdAt || b.applicationDate || 0);
+
+        return dateB - dateA;
+      })
+      .slice(0, 3)
+      .map((app) => ({
+        id: app.id,
+        title: app.jobTitle,
+        company: app.company,
+        date: app.applicationDate,
+        status: app.stage,
+      }));
+  }, [applications]);
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="flex min-h-[300px] items-center justify-center">
+        <p className="text-sm font-medium text-light-muted dark:text-dark-muted">
+          Loading dashboard...
+        </p>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div
+        role="alert"
+        className="rounded-xl border border-red-200 bg-red-50 p-6 text-center dark:border-red-900 dark:bg-red-950/30"
+      >
+        <p className="font-semibold text-red-700 dark:text-red-400">
+          Failed to load dashboard
+        </p>
+
+        <p className="mt-2 text-sm text-red-600 dark:text-red-300">
+          {error}
+        </p>
+
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700"
+        >
+          Try Again
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 sm:space-y-8">
-      {/* Welcome Section */}
-      <section>
-        <h1 className="text-xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-          Welcome to DevTrack 👋
-        </h1>
+    <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 bg-light-bg text-light-text transition-colors duration-300 dark:bg-dark-bg dark:text-dark-text sm:space-y-8">
 
-        <p className="mt-2 text-sm leading-6 text-gray-500 sm:text-base">
-          Track your job applications and monitor your career progress.
-        </p>
+      {/* Welcome Section */}
+      <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-light-text dark:text-dark-text sm:text-3xl">
+            Welcome to DevTrack 👋
+          </h1>
+
+          <p className="mt-2 text-sm leading-6 text-light-muted dark:text-dark-muted sm:text-base">
+            Track your job applications and monitor your career progress.
+          </p>
+        </div>
+
+        {/* Theme Toggle */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          className="flex w-fit items-center gap-2 rounded-lg border border-light-border bg-light-surface px-4 py-2 text-sm font-medium text-light-text shadow-sm transition-colors duration-300 hover:bg-light-hover dark:border-dark-border dark:bg-dark-surface dark:text-dark-text dark:hover:bg-dark-hover"
+        >
+          <span>{theme === "dark" ? "☀️" : "🌙"}</span>
+          <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+        </button>
       </section>
 
       {/* Statistics Cards */}
@@ -60,7 +161,7 @@ export default function Dashboard() {
           description="Applications submitted"
           icon="📋"
           color="indigo"
-          percentage={100}
+          percentage={stats.total > 0 ? 100 : 0}
         />
 
         <StatCard
@@ -69,7 +170,11 @@ export default function Dashboard() {
           description="Interview opportunities"
           icon="🎯"
           color="yellow"
-          percentage={37.5}
+          percentage={
+            stats.total > 0
+              ? (stats.interviews / stats.total) * 100
+              : 0
+          }
         />
 
         <StatCard
@@ -78,7 +183,9 @@ export default function Dashboard() {
           description="Job offers received"
           icon="🏆"
           color="green"
-          percentage={12.5}
+          percentage={
+            stats.total > 0 ? (stats.offers / stats.total) * 100 : 0
+          }
         />
 
         <StatCard
@@ -87,19 +194,38 @@ export default function Dashboard() {
           description="Applications declined"
           icon="📉"
           color="red"
-          percentage={18.75}
+          percentage={
+            stats.total > 0
+              ? (stats.rejected / stats.total) * 100
+              : 0
+          }
         />
       </section>
 
-      {/* Applications Chart */}
-      <section className="min-w-0 w-full">
-        <ApplicationsChart />
-      </section>
+      {/* Empty State */}
+      {applications.length === 0 ? (
+        <section className="rounded-xl border border-dashed border-light-border bg-light-surface p-8 text-center transition-colors duration-300 dark:border-dark-border dark:bg-dark-surface">
+          <p className="text-lg font-semibold text-light-text dark:text-dark-text">
+            No applications yet
+          </p>
 
-      {/* Recent Applications */}
-      <section className="min-w-0 w-full">
-        <RecentApplications applications={recentApplications} />
-      </section>
+          <p className="mt-2 text-sm text-light-muted dark:text-dark-muted">
+            Start tracking your job applications to see your progress here.
+          </p>
+        </section>
+      ) : (
+        <>
+          {/* Applications Chart */}
+          <section className="min-w-0 w-full">
+            <ApplicationsChart applications={applications} />
+          </section>
+
+          {/* Recent Applications */}
+          <section className="min-w-0 w-full">
+            <RecentApplications applications={recentApplications} />
+          </section>
+        </>
+      )}
     </div>
   );
 }
